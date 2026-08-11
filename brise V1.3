@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090a0f" />
+    <title>Brise — assistant vocal</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <div class="topline">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="status">Prêt à écouter</span>
+      </div>
+
+      <section class="hero" aria-label="Assistant Brise">
+        <div class="orbital orbital-one"></div>
+        <div class="orbital orbital-two"></div>
+
+        <img class="brand" src="brise-logo.png" alt="Logo Brise" />
+
+        <p class="eyebrow">ASSISTANT VOCAL PERSONNEL</p>
+        <h1>Dis simplement <em>« Brise »</em></h1>
+
+        <p class="transcript" id="transcript" aria-live="polite">
+          Appuie sur le bouton pour commencer.
+        </p>
+
+        <button class="listen-button" id="listenButton" type="button">
+          <span class="mic">⌁</span> Démarrer l’écoute
+        </button>
+
+        <p class="hint">
+          Puis prononce une commande, par exemple « il est quelle heure ».
+        </p>
+      </section>
+
+      <section class="settings">
+        <details>
+          <summary>Réglages intelligents et voix</summary>
+
+          <label>
+            Clé API OpenAI
+            <input
+              id="apiKey"
+              type="password"
+              autocomplete="off"
+              placeholder="sk-… (conservée uniquement dans ce navigateur)"
+            />
+          </label>
+
+          <label>
+            Voix navigateur
+            <select id="voiceSelect">
+              <option>Chargement des voix…</option>
+            </select>
+          </label>
+
+          <label>
+            Clé OpenWeather (facultative)
+            <input
+              id="weatherKey"
+              type="password"
+              autocomplete="off"
+              placeholder="Pour utiliser OpenWeather au lieu d’Open-Meteo"
+            />
+          </label>
+
+          <p class="voice-note">
+            Le fichier <code>voix-1.mp3</code> est inclus comme référence sonore.
+            Un navigateur ne peut pas cloner une voix depuis un MP3 : les réponses
+            utilisent la voix de synthèse sélectionnée.
+          </p>
+
+          <audio controls preload="metadata" src="voix-1.mp3">
+            Votre navigateur ne lit pas l’audio.
+          </audio>
+        </details>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  color-scheme: dark;
+  font-family: Manrope, system-ui, sans-serif;
+  background: #080a0f;
+  color: #f5f6fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: radial-gradient(circle at 50% 42%, #2a2e3a 0, #171920 24%, #090a0f 62%);
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  width: 64vw;
+  height: 64vw;
+  border: 1px solid #73788326;
+  border-radius: 42% 58% 54% 46%;
+  pointer-events: none;
+}
+
+body::before {
+  top: -38vw;
+  left: -24vw;
+  box-shadow:
+    0 0 0 15px #73788318,
+    0 0 0 31px #73788314,
+    0 0 0 48px #73788310,
+    0 0 0 66px #7378830d;
+  transform: rotate(-18deg);
+}
+
+body::after {
+  right: -34vw;
+  bottom: -40vw;
+  box-shadow:
+    0 0 0 15px #73788318,
+    0 0 0 31px #73788314,
+    0 0 0 48px #73788310;
+  transform: rotate(24deg);
+}
+
+.app-shell {
+  width: min(760px, 100%);
+  min-height: 100vh;
+  margin: auto;
+  padding: 28px 24px 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.topline {
+  font: 12px 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: .13em;
+  color: #b7bac2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #7d8290;
+  box-shadow: 0 0 0 4px #7d829022;
+}
+
+.status-dot.active {
+  background: #7cf1c2;
+  box-shadow: 0 0 0 4px #7cf1c229, 0 0 18px #7cf1c2;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 610px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+}
+
+.brand {
+  width: min(310px, 60vw);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 25px 36px #0009);
+}
+
+.orbital {
+  position: absolute;
+  border: 1px solid #aaafba29;
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.orbital-one {
+  width: min(490px, 86vw);
+  height: min(490px, 86vw);
+}
+
+.orbital-two {
+  width: min(570px, 96vw);
+  height: min(350px, 65vw);
+  transform: rotate(-20deg);
+}
+
+.eyebrow {
+  margin: 30px 0 3px;
+  font: 11px 'DM Mono', monospace;
+  color: #a8adb8;
+  letter-spacing: .18em;
+}
+
+.hero h1 {
+  font-size: clamp(26px, 4.6vw, 40px);
+  margin: 0;
+  letter-spacing: -.04em;
+}
+
+.hero em {
+  font-style: normal;
+  color: #9ff5d7;
+}
+
+.transcript {
+  max-width: 540px;
+  min-height: 25px;
+  color: #c7cad2;
+  margin: 18px 0;
+}
+
+.listen-button {
+  border: 0;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 15px 24px;
+  background: #eff2f7;
+  color: #0d0f14;
+  font: 700 15px Manrope, sans-serif;
+  transition: .2s transform, .2s background;
+}
+
+.listen-button:hover {
+  transform: translateY(-2px);
+  background: #9ff5d7;
+}
+
+.listen-button.active {
+  color: #062a20;
+  background: #7cf1c2;
+}
+
+.mic {
+  font-size: 21px;
+  vertical-align: -2px;
+  margin-right: 7px;
+}
+
+.hint {
+  font-size: 12px;
+  color: #9399a7;
+  margin-top: 16px;
+}
+
+.settings {
+  width: min(620px, 100%);
+  margin: 0 auto;
+  background: #0e1017b8;
+  border: 1px solid #ffffff14;
+  border-radius: 15px;
+  backdrop-filter: blur(8px);
+}
+
+.settings details {
+  padding: 15px 18px;
+}
+
+.settings summary {
+  cursor: pointer;
+  color: #cdd0d8;
+  font-size: 13px;
+}
+
+.settings label {
+  display: grid;
+  gap: 6px;
+  margin-top: 15px;
+  font-size: 12px;
+  color: #aeb3c0;
+}
+
+.settings input,
+.settings select {
+  width: 100%;
+  border: 1px solid #ffffff18;
+  border-radius: 8px;
+  padding: 10px;
+  background: #080a0f;
+  color: #eef0f4;
+}
+
+.voice-note {
+  color: #848a98;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.settings audio {
+  width: 100%;
+  height: 32px;
+}
+
+@media (max-width: 500px) {
+  .app-shell {
+    padding: 20px 16px 26px;
+  }
+
+  .hero {
+    min-height: 560px;
+  }
+
+  .brand {
+    width: min(285px, 72vw);
+  }
+}
+const $ = (id) => document.getElementById(id);
+
+const button = $('listenButton');
+const transcript = $('transcript');
+const status = $('status');
+const dot = $('statusDot');
+
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition;
+let listening = false;
+let awaitingCommand = false;
+let commandTimer;
+let intelligentNext = false;
+
+function normalise(text) {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function setState(text, active = listening) {
+  status.textContent = text;
+  dot.classList.toggle('active', active);
+}
+
+function speak(text) {
+  window.speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  utterance.lang = 'fr-FR';
+  utterance.rate = 0.98;
+
+  const selected = speechSynthesis
+    .getVoices()
+    .find((voice) => voice.name === $('voiceSelect').value);
+
+  if (selected) {
+    utterance.voice = selected;
+  }
+
+  utterance.onstart = () => {
+    setState('Brise répond');
+  };
+
+  utterance.onend = () => {
+    if (listening) {
+      setState(
+        awaitingCommand ? 'J’écoute ta commande' : 'Écoute continue'
+      );
+    }
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+const dictionary = [
+  {
+    key: 'il fais quelle temperature',
+    run: weather
+  },
+  {
+    key: 'stop',
+    run: stopEverything
+  },
+  {
+    key: 'mode intelligent',
+    run: intelligentMode
+  },
+  {
+    key: 'racompte une blague',
+    run: () => askOpenAI(
+      'Raconte une blague courte, drôle et tout public en français.'
+    )
+  },
+  {
+    key: 'quel est la sceance pecs',
+    text: 'Un : développé couché. Deux : tractions. Trois : dips. Quatre : chest press. Cinq : isolation. Six : pecs fly. Sept : abdos.'
+  },
+  {
+    key: 'quel est la sceance dos',
+    text: 'Un : tirage vertical. Deux : développé militaire machine. Trois : rowing. Quatre : élévations latérales. Cinq : reverse fly. Six : isolation. Sept : abdos.'
+  },
+  {
+    key: 'quel est la sceance jambe',
+    text: 'Un : squat. Deux : R D L. Trois : D I. Quatre : leg extension. Cinq : leg curl. Six : adducteurs. Sept : mollets. Huit : lombaires. Neuf : abdos.'
+  },
+  {
+    key: 'il est quelle heure',
+    run: time
+  },
+  {
+    key: 'on est le combien',
+    run: date
+  }
+];
+
+function findCommand(text) {
+  const clean = normalise(text);
+
+  return dictionary.find((command) => clean.includes(command.key));
+}
+
+function runCommand(text) {
+  const command = findCommand(text);
+
+  if (!command) {
+    speak('Je ne connais pas encore cette commande.');
+    return;
+  }
+
+  if (command.run) {
+    command.run();
+  } else {
+    speak(command.text);
+  }
+}
+
+function onResult(event) {
+  const text = event.results[event.results.length - 1][0].transcript;
+  const clean = normalise(text);
+
+  transcript.textContent = `« ${text} »`;
+
+  if (clean.includes('stop')) {
+    return stopEverything();
+  }
+
+  if (awaitingCommand) {
+    clearTimeout(commandTimer);
+    awaitingCommand = false;
+    return runCommand(text);
+  }
+
+  const wakeIndex = clean.indexOf('brise');
+
+  if (wakeIndex !== -1) {
+    const afterWake = clean.slice(wakeIndex + 5).trim();
+
+    if (afterWake) {
+      return runCommand(afterWake);
+    }
+
+    awaitingCommand = true;
+
+    setState('Mot-clé détecté — commande ?');
+    speak('Oui ?');
+
+    commandTimer = setTimeout(() => {
+      awaitingCommand = false;
+
+      if (listening) {
+        setState('Écoute continue');
+      }
+    }, 9000);
+  }
+}
+
+function routeResult(event) {
+  if (intelligentNext && awaitingCommand) {
+    intelligentNext = false;
+    awaitingCommand = false;
+
+    clearTimeout(commandTimer);
+
+    const phrase =
+      event.results[event.results.length - 1][0].transcript;
+
+    transcript.textContent = `« ${phrase} »`;
+
+    askOpenAI(phrase);
+  } else {
+    onResult(event);
+  }
+}
+
+function start() {
+  if (!Recognition) {
+    transcript.textContent =
+      'La reconnaissance vocale nécessite Chrome ou Edge, avec l’accès au microphone autorisé.';
+    return;
+  }
+
+  if (!recognition) {
+    recognition = new Recognition();
+
+    recognition.lang = 'fr-FR';
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onresult = routeResult;
+
+    recognition.onerror = (event) => {
+      if (event.error !== 'aborted') {
+        transcript.textContent = `Micro : ${event.error}`;
+      }
+    };
+
+    recognition.onend = () => {
+      if (listening) {
+        try {
+          recognition.start();
+        } catch {}
+      }
+    };
+  }
+
+  listening = true;
+
+  button.textContent = 'Arrêter l’écoute';
+  button.classList.add('active');
+
+  setState('Écoute continue');
+
+  recognition.start();
+}
+
+function stopListening() {
+  listening = false;
+  awaitingCommand = false;
+
+  clearTimeout(commandTimer);
+
+  recognition?.abort();
+
+  button.innerHTML =
+    '<span class="mic">⌁</span> Démarrer l’écoute';
+
+  button.classList.remove('active');
+
+  setState('Prêt à écouter', false);
+}
+
+function stopEverything() {
+  window.speechSynthesis.cancel();
+
+  awaitingCommand = false;
+
+  clearTimeout(commandTimer);
+
+  transcript.textContent = 'Action annulée.';
+
+  speak('Action annulée.');
+}
+
+button.addEventListener('click', () => {
+  if (listening) {
+    stopListening();
+  } else {
+    start();
+  }
+});
+
+async function weather() {
+  try {
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        const key = $('weatherKey').value.trim();
+
+        const url = key
+          ? `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&units=metric&lang=fr&appid=${key}`
+          : `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m&timezone=auto`;
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error();
+        }
+
+        const value = key
+          ? data.main.temp
+          : data.current.temperature_2m;
+
+        speak(
+          `Il fait actuellement ${Math.round(value)} degrés.`
+        );
+      },
+      () => {
+        speak(
+          'J’ai besoin de votre localisation pour connaître la température.'
+        );
+      }
+    );
+  } catch {
+    speak('Je ne peux pas récupérer la météo pour le moment.');
+  }
+}
+
+async function worldTime() {
+  try {
+    const response = await fetch(
+      'https://worldtimeapi.org/api/ip'
+    );
+
+    if (!response.ok) {
+      throw new Error();
+    }
+
+    const data = await response.json();
+
+    return new Date(data.datetime);
+  } catch {
+    return new Date();
+  }
+}
+
+async function time() {
+  const now = await worldTime();
+
+  speak(
+    `Il est ${now.toLocaleTimeString('fr-FR', {
+      hour: '2-digit',
+      minute: '2-digit'
+    })}.`
+  );
+}
+
+async function date() {
+  const now = await worldTime();
+
+  speak(
+    `Nous sommes le ${now.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    })}.`
+  );
+}
+
+function intelligentMode() {
+  awaitingCommand = true;
+  intelligentNext = true;
+
+  setState('Mode intelligent — pose ta question');
+
+  speak(
+    'Mode intelligent activé. Quelle est votre question ?'
+  );
+
+  clearTimeout(commandTimer);
+
+  commandTimer = setTimeout(() => {
+    awaitingCommand = false;
+  }, 15000);
+}
+
+async function askOpenAI(prompt) {
+  const key = $('apiKey').value.trim();
+
+  if (!key) {
+    speak(
+      'Ajoutez votre clé API OpenAI dans les réglages pour utiliser le mode intelligent.'
+    );
+    return;
+  }
+
+  try {
+    setState('Brise réfléchit');
+
+    const response = await fetch(
+      'https://api.openai.com/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${key}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: [
+            {
+              role: 'user',
+              content: prompt
+            }
+          ],
+          max_tokens: 180
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error?.message);
+    }
+
+    speak(data.choices[0].message.content);
+  } catch {
+    speak(
+      'Je n’arrive pas à joindre ChatGPT. Vérifiez votre clé API et votre connexion.'
+    );
+  }
+}
+
+function populateVoices() {
+  const voices = speechSynthesis
+    .getVoices()
+    .filter((voice) => voice.lang.startsWith('fr'));
+
+  const select = $('voiceSelect');
+
+  select.innerHTML = voices.length
+    ? voices
+      .map(
+        (voice) =>
+          `<option value="${voice.name.replace(/"/g, '&quot;')}">${voice.name} (${voice.lang})</option>`
+      )
+      .join('')
+    : '<option>Aucune voix française</option>';
+}
+
+speechSynthesis.onvoiceschanged = populateVoices;
+populateVoices();
