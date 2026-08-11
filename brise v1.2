@@ -1,0 +1,34 @@
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090a0f" />
+    <title>Brise — assistant vocal</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <div class="topline"><span class="status-dot" id="statusDot"></span><span id="status">Prêt à écouter</span></div>
+      <section class="hero" aria-label="Assistant Brise">
+        <div class="orbital orbital-one"></div><div class="orbital orbital-two"></div>
+        <img class="brand" src="brise-logo.png" alt="Logo Brise" />
+        <p class="eyebrow">ASSISTANT VOCAL PERSONNEL</p>
+        <h1>Dis simplement <em>« Brise »</em></h1>
+        <p class="transcript" id="transcript" aria-live="polite">Appuie sur le bouton pour commencer.</p>
+        <button class="listen-button" id="listenButton" type="button"><span class="mic">⌁</span> Démarrer l’écoute</button>
+        <p class="hint">Puis prononce une commande, par exemple « il est quelle heure ».</p>
+      </section>
+      <section class="settings">
+        <details>
+          <summary>Réglages intelligents et voix</summary>
+          <label>Clé API OpenAI <input id="apiKey" type="password" autocomplete="off" placeholder="sk-… (conservée uniquement dans ce navigateur)" /></label>
+          <label>Voix navigateur <select id="voiceSelect"><option>Chargement des voix…</option></select></label>
+          <label>Clé OpenWeather (facultative) <input id="weatherKey" type="password" autocomplete="off" placeholder="Pour utiliser OpenWeather au lieu d’Open-Meteo" /></label>
+          <p class="voice-note">Le fichier <code>voix-1.mp3</code> est inclus comme référence sonore. Un navigateur ne peut pas cloner une voix depuis un MP3 : les réponses utilisent la voix de synthèse sélectionnée.</p>
+          <audio controls preload="metadata" src="voix-1.mp3">Votre navigateur ne lit pas l’audio.</audio>
+        </details>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>
